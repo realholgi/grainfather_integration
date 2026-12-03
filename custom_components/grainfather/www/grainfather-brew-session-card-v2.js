@@ -202,6 +202,7 @@ class GrainfatherBrewSessionCard extends LitElement {
       show_image: true,
       show_status_dates: true,
       show_fermentation_steps: true,
+      show_graphs: true,
       show_batch_variant_name: true,
       show_recipe_metrics: true,
       show_recipe_ingredients: true,
@@ -234,6 +235,7 @@ class GrainfatherBrewSessionCard extends LitElement {
       show_image: true,
       show_status_dates: true,
       show_fermentation_steps: true,
+      show_graphs: true,
       show_batch_variant_name: true,
       show_recipe_metrics: true,
       show_recipe_ingredients: true,
@@ -287,6 +289,13 @@ class GrainfatherBrewSessionCard extends LitElement {
           },
         },
         {
+          name: 'show_graphs',
+          default: true,
+          selector: {
+            boolean: {},
+          },
+        },
+        {
           name: 'show_batch_variant_name',
           default: true,
           selector: {
@@ -329,6 +338,9 @@ class GrainfatherBrewSessionCard extends LitElement {
         if (schema.name === 'show_fermentation_steps') {
           return 'Show fermentation steps';
         }
+        if (schema.name === 'show_graphs') {
+          return 'Show temperature and gravity graphs';
+        }
         if (schema.name === 'show_batch_variant_name') {
           return 'Show batch variant name';
         }
@@ -355,6 +367,9 @@ class GrainfatherBrewSessionCard extends LitElement {
         }
         if (schema.name === 'show_fermentation_steps') {
           return 'Display the fermentation steps section.';
+        }
+        if (schema.name === 'show_graphs') {
+          return 'Show hourly graphs while the batch is fermenting.';
         }
         if (schema.name === 'show_batch_variant_name') {
           return 'Display the Batch Variant stat tile.';
@@ -491,6 +506,7 @@ class GrainfatherBrewSessionCard extends LitElement {
     const showImage = this._config?.show_image !== false;
     const showStatusDates = this._config?.show_status_dates !== false;
     const showFermentationSteps = this._config?.show_fermentation_steps !== false;
+    const showGraphs = this._config?.show_graphs !== false;
     const showBatchVariantName = this._config?.show_batch_variant_name !== false;
     const showRecipeMetrics = this._config?.show_recipe_metrics !== false;
     const showRecipeIngredients = this._config?.show_recipe_ingredients !== false;
@@ -618,7 +634,7 @@ class GrainfatherBrewSessionCard extends LitElement {
               `
             : nothing}
 
-          ${renderFermentationGraphs(this.hass, entity, densityUnit)}
+          ${showGraphs ? renderFermentationGraphs(this.hass, entity, densityUnit) : nothing}
 
           ${showRecipeMetrics && recipeMetrics.length > 0
             ? html`
