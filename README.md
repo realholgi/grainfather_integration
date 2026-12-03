@@ -273,10 +273,7 @@ The integration registers these service actions:
 
 ## Branding
 
-This repository includes local branding assets in [custom_components/grainfather/brand](custom_components/grainfather/brand).
-
-- Home Assistant uses `icon.png` where space is limited.
-- It uses `logo.png` where it can show a wider image.
+The [local brand icon](custom_components/grainfather/brand/icon.png) redraws the original white Grainfather “G” on a black badge.
 
 Home Assistant only uses local custom integration branding from `brand/` starting with version `2026.3`.
 
