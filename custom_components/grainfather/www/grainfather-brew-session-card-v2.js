@@ -199,6 +199,7 @@ class GrainfatherBrewSessionCard extends LitElement {
   setConfig(config) {
     this._config = {
       density_unit: 'default',
+      fermentable_color_unit: 'ebc',
       show_image: true,
       show_status_dates: true,
       show_fermentation_steps: true,
@@ -232,6 +233,7 @@ class GrainfatherBrewSessionCard extends LitElement {
     return {
       entity: fallbackEntity,
       density_unit: 'default',
+      fermentable_color_unit: 'ebc',
       show_image: true,
       show_status_dates: true,
       show_fermentation_steps: true,
@@ -270,6 +272,20 @@ class GrainfatherBrewSessionCard extends LitElement {
                 { value: 'sg', label: 'SG' },
                 { value: 'plato', label: 'Plato' },
                 { value: 'brix', label: 'Brix' },
+              ],
+            },
+          },
+        },
+        {
+          name: 'fermentable_color_unit',
+          default: 'ebc',
+          selector: {
+            select: {
+              mode: 'dropdown',
+              options: [
+                { value: 'ebc', label: 'EBC' },
+                { value: 'srm', label: 'SRM' },
+                { value: 'lovibond', label: 'Lovibond' },
               ],
             },
           },
@@ -332,6 +348,9 @@ class GrainfatherBrewSessionCard extends LitElement {
         if (schema.name === 'density_unit') {
           return 'Density unit';
         }
+        if (schema.name === 'fermentable_color_unit') {
+          return 'Fermentable color unit';
+        }
         if (schema.name === 'show_status_dates') {
           return 'Show status dates';
         }
@@ -361,6 +380,9 @@ class GrainfatherBrewSessionCard extends LitElement {
         }
         if (schema.name === 'density_unit') {
           return 'Display gravity values as Integration default, SG, Plato, or Brix.';
+        }
+        if (schema.name === 'fermentable_color_unit') {
+          return 'Choose how to display fermentable color in Recipe ingredients.';
         }
         if (schema.name === 'show_status_dates') {
           return 'Display condition and fermentation start dates.';
@@ -535,6 +557,7 @@ class GrainfatherBrewSessionCard extends LitElement {
     ].filter(([, value]) => value != null);
 
     const recipeAttrs = showRecipeIngredients ? this._recipeEntity()?.attributes || {} : {};
+    const colorUnit = this._config.fermentable_color_unit;
     const ingredientGroups = [
       ['Fermentables', recipeAttrs.fermentables, true],
       ['Hops', recipeAttrs.hops],
@@ -661,7 +684,7 @@ class GrainfatherBrewSessionCard extends LitElement {
                     ${list.map((item) => html`
                       <div class="ingredient-item">
                         <span class="ingredient-name">${_ingredientName(item)}</span>
-                        <span class="ingredient-detail">${_ingredientDetail(item, useSmallUnits)}</span>
+                        <span class="ingredient-detail">${_ingredientDetail(item, useSmallUnits, colorUnit)}</span>
                       </div>
                     `)}
                   </div>
@@ -742,7 +765,7 @@ function _ingredientName(item) {
   return item.name || item.title || item.ingredient || item.type || '—';
 }
 
-function _ingredientDetail(item, useSmallUnits) {
+function _ingredientDetail(item, useSmallUnits, colorUnit) {
   if (item == null || typeof item !== 'object') return '';
   const parts = [];
   const { amount, unit } = item;
@@ -760,6 +783,22 @@ function _ingredientDetail(item, useSmallUnits) {
   }
   if (item.time != null && item.time !== '') {
     parts.push(`${item.time} min`);
+  }
+  if (Number.isFinite(item.lovibond)) {
+    if (colorUnit === 'lovibond') {
+      parts.push(`${item.lovibond} °L`);
+    } else {
+      // Grainfather converts Lovibond to SRM, then SRM to EBC.
+      const srm = Math.max(0, 1.3564 * item.lovibond - 0.76);
+      if (colorUnit === 'srm') {
+        parts.push(`${srm.toFixed(1)} SRM`);
+      } else {
+        parts.push(`${Math.round(srm * 1.97)} EBC`);
+      }
+    }
+  }
+  if (Number.isFinite(item.aa)) {
+    parts.push(`${item.aa}% AA`);
   }
   return parts.join(' · ');
 }

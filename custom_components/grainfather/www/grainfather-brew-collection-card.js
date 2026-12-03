@@ -128,6 +128,7 @@ class GrainfatherBrewCollectionCard extends LitElement {
       statuses: DEFAULT_STATUSES,
       card_type: 'brew-session-detailed',
       density_unit: 'default',
+      fermentable_color_unit: 'ebc',
       deduplicate: false,
       group_by_status: false,
       show_status_dates: true,
@@ -193,6 +194,7 @@ class GrainfatherBrewCollectionCard extends LitElement {
       card_type: 'brew-session-detailed',
       statuses: statuses,
       density_unit: 'default',
+      fermentable_color_unit: 'ebc',
       deduplicate: false,
       group_by_status: false,
       show_status_dates: true,
@@ -241,6 +243,20 @@ class GrainfatherBrewCollectionCard extends LitElement {
                 { value: 'sg', label: 'SG' },
                 { value: 'plato', label: 'Plato' },
                 { value: 'brix', label: 'Brix' },
+              ],
+            },
+          },
+        },
+        {
+          name: 'fermentable_color_unit',
+          default: 'ebc',
+          selector: {
+            select: {
+              mode: 'dropdown',
+              options: [
+                { value: 'ebc', label: 'EBC' },
+                { value: 'srm', label: 'SRM' },
+                { value: 'lovibond', label: 'Lovibond' },
               ],
             },
           },
@@ -357,6 +373,7 @@ class GrainfatherBrewCollectionCard extends LitElement {
           title: 'Title',
           card_type: 'Card type to display',
           density_unit: 'Density unit',
+          fermentable_color_unit: 'Fermentable color unit',
           statuses: 'Filter by statuses',
           show_status_dates: 'Show status dates',
           show_fermentation_steps: 'Show fermentation steps',
@@ -376,6 +393,7 @@ class GrainfatherBrewCollectionCard extends LitElement {
           title: 'Display name for this collection',
           card_type: 'Choose which card layout to use for each session',
           density_unit: 'Display gravity values on rendered cards as Integration default, SG, Plato, or Brix.',
+          fermentable_color_unit: 'Choose how to display fermentable color on detailed cards.',
           statuses: 'Show only sessions with these statuses',
           show_status_dates: 'Enable or hide condition and fermentation start dates on each rendered card.',
           show_fermentation_steps: 'Enable or hide the fermentation steps section on each rendered card.',
@@ -533,6 +551,7 @@ class GrainfatherBrewCollectionCard extends LitElement {
     };
 
     if (cardType === 'brew-session-detailed') {
+      config.fermentable_color_unit = this._config.fermentable_color_unit;
       return html`
         <grainfather-brew-session-card-detailed
           .hass=${this.hass}

@@ -323,6 +323,7 @@ group_by_status: true
 - `title` (string): Display name for the collection
 - `entities` (list): Grainfather `batch_number` sensors to show
 - `card_type` (string): Choose `brew-session-detailed` (V2) or `brew-session-compact` (V3).
+- `fermentable_color_unit`: Choose `ebc` (default), `srm`, or `lovibond` for detailed cards.
 - `statuses` (list): Statuses to show (default: all available). Options: `fermenting`, `conditioning`, `serving`, `brewing`, `planning`, `completed`.
 - `deduplicate` (boolean): Show one card per `batch_number` and session name pair
 - `group_by_status` (boolean): Group sessions by status in separate sections
@@ -339,6 +340,11 @@ Choose `default` to use the integration-wide setting.
   amounts below `1 kg` or `1 lb` show `g` or `oz`, respectively, when positive.
   Other amounts retain the recipe's `kg` or `lb` unit.
   Hop amounts show `g` for metric recipes or `oz` for imperial recipes.
+  Grainfather supplies fermentable color in `°L` (Lovibond). The card can
+  convert it to whole `EBC` or `SRM` with one decimal place. Choose
+  **Fermentable color unit** in the editor or set `fermentable_color_unit` to
+  `ebc` (default), `srm`, or `lovibond`.
+  The card shows hop alpha acids as a percentage.
   The card lists fermentation steps and shows durations such as `1d 7h`.
   It highlights the current step only while the session is `fermenting`.
   While the batch is fermenting, the card shows hourly temperature and gravity
